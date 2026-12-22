@@ -1,0 +1,23 @@
+# Build outputs
+target/
+build/
+dist/
+
+# Local state, history, and machine-specific settings
+config/quickshell/state/*
+!config/quickshell/state/*.example.json
+!config/quickshell/state/README.md
+
+# Logs, caches, and local captures
+*.log
+.cache/
+.cache-*/
+*.qslog
+*.png
+*.jpg
+*.webp
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
