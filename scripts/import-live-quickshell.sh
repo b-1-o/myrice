@@ -12,9 +12,10 @@ It does not modify ~/.config/quickshell and never deletes destination files.
 
 Excluded:
   - state/ and user-specific settings/history
+  - personal profile images from assets/imgs/
   - font binaries
   - local wallpaper/background asset directories
-  - logs, caches, databases and runtime files
+  - Python caches, logs, caches, databases and runtime files
 EOF
 }
 
@@ -65,6 +66,9 @@ rsync -a --human-readable --itemize-changes "${DRY[@]}" \
     --exclude='**/cache/***' \
     --exclude='**/logs/***' \
     --exclude='**/history/***' \
+    --exclude='**/__pycache__/***' \
+    --exclude='**/*.pyc' \
+    --exclude='**/*.pyo' \
     --exclude='**/*.log' \
     --exclude='**/*.qslog' \
     --exclude='**/*.db' \
@@ -77,6 +81,9 @@ rsync -a --human-readable --itemize-changes "${DRY[@]}" \
     --exclude='**/assets/fonts/***' \
     --exclude='**/assets/wallpapers/***' \
     --exclude='**/assets/backgrounds/***' \
+    --exclude='/assets/imgs/pfp3.png' \
+    --exclude='/assets/imgs/pfp_anim.gif' \
+    --exclude='/assets/imgs/pfp_custom' \
     --exclude='**/*.mp4' \
     --exclude='**/*.mkv' \
     --exclude='**/*.mp3' \
@@ -93,4 +100,5 @@ else
     echo "Import complete."
     echo "Review the imported tree before committing:"
     echo "  git -C \"$ROOT\" status --short"
+    echo "Personal profile images and Python cache directories are excluded from future imports."
 fi
