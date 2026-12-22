@@ -8,15 +8,13 @@ Usage:
   scripts/import-live-quickshell.sh --apply
 
 Copies the current working ~/.config/quickshell source into this repository.
-It does not modify ~/.config/quickshell.
+It does not modify ~/.config/quickshell and never deletes destination files.
 
 Excluded:
   - state/ and user-specific settings/history
   - font binaries
-  - local wallpaper/background images
+  - local wallpaper/background asset directories
   - logs, caches, databases and runtime files
-
-The script never deletes files from the repository.
 EOF
 }
 
@@ -79,10 +77,6 @@ rsync -a --human-readable --itemize-changes "${DRY[@]}" \
     --exclude='**/assets/fonts/***' \
     --exclude='**/assets/wallpapers/***' \
     --exclude='**/assets/backgrounds/***' \
-    --exclude='**/*.png' \
-    --exclude='**/*.jpg' \
-    --exclude='**/*.jpeg' \
-    --exclude='**/*.webp' \
     --exclude='**/*.mp4' \
     --exclude='**/*.mkv' \
     --exclude='**/*.mp3' \
