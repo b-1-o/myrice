@@ -7,6 +7,7 @@ dist/
 config/quickshell/state/*
 !config/quickshell/state/*.example.json
 !config/quickshell/state/README.md
+config/quickshell/modules/wallpapers/config.json
 
 # Python caches and generated runtime files
 **/__pycache__/
