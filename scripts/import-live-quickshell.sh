@@ -81,6 +81,7 @@ rsync -a --human-readable --itemize-changes "${DRY[@]}" \
     --exclude='**/assets/fonts/***' \
     --exclude='**/assets/wallpapers/***' \
     --exclude='**/assets/backgrounds/***' \
+    --exclude='/modules/wallpapers/config.json' \
     --exclude='/assets/imgs/pfp3.png' \
     --exclude='/assets/imgs/pfp_anim.gif' \
     --exclude='/assets/imgs/pfp_custom' \
