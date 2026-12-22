@@ -1,25 +1,31 @@
 # Performance plan
 
-## What the live export shows
+## Baseline
 
-The current `shell.qml` instantiates more than the top bar and Control Center. In addition to four edge-bar instances, it creates OSDs, settings, power menu, notifications, launcher, notes, color picker, display guard, lock host, and cursor trail components.
+The live Quickshell export instantiates several visual surfaces in `shell.qml`: four bar roots, OSDs, settings, power menu, side panel, notifications, launcher, lock host, cursor trail and other optional tools.
 
-Some features use `LazyLoader` or demand-driven subscriptions, so their presence in `shell.qml` does not by itself prove they consume significant runtime memory.
+A QML component being declared does not prove it consumes significant RAM. Several windows are lazy-loaded. The existing `SystemStats.qml` uses reference-counted subscriptions so polling starts only when a visible consumer subscribes and stops after the last consumer releases it.
 
-The shared `SystemStats.qml` service already uses reference-counted subscriptions. Polling starts when a consumer requests a metric and stops after the last consumer releases it. Preserve this approach.
+## Target default runtime
 
-## Measurement before removal
+Keep:
+- The existing top bar on all configured monitors.
+- The redesigned Control Center.
+- Settings, power menu, launcher and lock screen only where the user's current keybindings or workflows depend on them.
+- Existing shared audio, Bluetooth, media and notification services that are actually consumed.
 
-Do not assume total desktop memory use is caused by Quickshell. Measure each process and the system baseline separately.
+Disable or defer optional visualizers, cursor trails, wallpaper tools, recorder UI, TODO tools and unused alternate bar edges only after checking keybinds and QML references.
 
-Capture at:
-1. Fresh login, before opening applications.
-2. Browser + one terminal.
-3. Control Center closed.
-4. Control Center open.
-5. Optional modules enabled one at a time.
+## Measure before removing
 
-Useful commands:
+Capture data under the same session and application load:
+
+1. Fresh login with no application windows.
+2. Browser + one terminal, Control Center closed.
+3. Browser + one terminal, Control Center open.
+4. Optional modules enabled one by one.
+
+Commands:
 
 ```sh
 free -h
@@ -27,16 +33,17 @@ ps -eo pid,ppid,comm,rss,%mem --sort=-rss | head -25
 systemd-cgtop --user
 ```
 
-RSS is useful for an initial comparison, but shared Qt libraries are counted in multiple processes. Use PSS from `/proc/<pid>/smaps_rollup` for a better per-process estimate when available.
+RSS is useful for ranking, but shared Qt libraries are counted in more than one process. For a better estimate of a process's unique memory footprint, inspect PSS in `/proc/<pid>/smaps_rollup`.
+
+Do not attribute the desktop's total 3 GB use to Quickshell until process-level data supports that conclusion.
 
 ## Optimization rules
 
-- Keep only the top bar, Control Center, and required services in the default shell.
-- Load optional modules on demand.
-- Stop timers and subprocess polling when no visible consumer needs the data.
-- Avoid high-frequency visualizers, cursor trails, and repeated shell subprocesses by default.
-- Prefer sysfs / `/proc` reads and shared services over duplicate polling.
-- Avoid expensive blur, masks, and shader effects inside large scrolling lists.
-- Test animations and blur separately; keep a reduced-effects mode for low-power hardware.
+- No permanent polling while the Control Center is closed.
+- Keep network scans, notification history work and weather refreshes demand-driven.
+- Reuse the existing event-driven Bluetooth, PipeWire, MPRIS and notification APIs.
+- Avoid duplicate shell subprocesses for data already supplied by services.
+- Avoid permanent visualizers, cursor trails, high-frequency animations and large blurred layers.
+- Compare RSS/PSS before and after each change on the same machine.
 
-No memory improvement is claimed until before/after measurements are recorded on the same machine and session.
+No memory reduction target is claimed until a measured before/after baseline exists.
