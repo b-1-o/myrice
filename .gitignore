@@ -8,14 +8,16 @@ config/quickshell/state/*
 !config/quickshell/state/*.example.json
 !config/quickshell/state/README.md
 
-# Logs, caches, and local captures
+# Python caches and generated runtime files
+**/__pycache__/
+*.py[cod]
 *.log
+*.qslog
 .cache/
 .cache-*/
-*.qslog
-*.png
-*.jpg
-*.webp
+
+# Personal images from the live machine export; preserve generic UI artwork.
+config/quickshell/assets/imgs/pfp*
 
 # Local secrets and environment files
 .env
