@@ -1,51 +1,41 @@
 # MyRice
 
-A lean, performance-conscious Quickshell setup for CachyOS + Hyprland.
+A lean Quickshell desktop configuration for CachyOS + Hyprland, with a custom glass Control Center and a matching greetd login screen.
 
-## Direction
+## Goals
 
-MyRice is built from the user's currently working Quickshell configuration. The existing top bar is the visual and behavioural reference and is not being redesigned as part of the first milestone.
+- Preserve the user's currently working top bar without redesigning it.
+- Rebuild the Control Center around the supplied reference: centered glass window, icon-only left rail, Home overview, media card, quick actions, clock/weather and dedicated pages.
+- Use the same neutral, moderately frosted glass material as the top bar, with real Hyprland blur.
+- Preserve the current working Wi-Fi, Bluetooth, PipeWire, brightness, Night Light, notification, DND, calendar and weather behaviour.
+- Build a small independent greetd greeter with the same visual language.
+- Trim unused modules only after measuring actual runtime memory and checking all keybindings/dependencies.
+- Keep installation reversible and preserve TTY recovery.
 
-The first implementation milestone is a redesigned Control Center: a compact, polished, frosted-glass surface with restrained monochrome styling, subtle burgundy accents, consistent iconography, and responsive controls.
-
-## Principles
-
-- Keep the existing top bar working and visually unchanged while Control Center is redesigned.
-- Split the current monolithic side panel into small, independently understandable QML components.
-- Load optional UI lazily; avoid keeping hidden surfaces, animations, and polling loops active.
-- Share system-state services and poll only while a visible consumer needs the data.
-- Measure process RSS and startup cost before removing modules or claiming memory improvements.
-- Keep user-specific state, notification history, hardware details, secrets, and local paths out of this public repository.
-- Make installation repeatable and reversible, with backups and no changes to the login manager until the new setup is validated.
-
-## Planned structure
+## Layout
 
 ```
 config/quickshell/
-  shell.qml
-  components/
   modules/
-    bar/             # preserved working top bar
-    controlcenter/   # redesigned Control Center
-  services/          # shared, demand-driven state and polling
-install/
-  install.sh
-  packages.txt
+    bar/                 # current top bar; preserve as visual baseline
+    sidepanel/           # existing controller and providers, to be refactored
+    controlcenter/       # new Control Center visual layer
+  components/
+  services/
+greeter/                 # adapted greetd client
+install/                 # clean CachyOS installer
 docs/
-  architecture.md
-  performance.md
 ```
-
-The final layout may change as dependencies are audited. Unused modules will be removed only after confirming that nothing in the bar or Control Center depends on them.
 
 ## Milestones
 
-1. Import a clean, non-personal baseline from the live Quickshell export.
-2. Redesign Control Center without changing the top bar.
-3. Test on the current CachyOS installation and verify interactions.
-4. Audit runtime modules, timers, subprocesses, and memory usage.
-5. Build a minimal, reversible installer for a clean CachyOS installation.
+1. Import a sanitized source baseline from the currently working Quickshell configuration.
+2. Integrate the Control Center visual prototype with existing services and IPC.
+3. Verify every destination and action, then test on the current CachyOS installation.
+4. Audit modules, timers, subprocesses and memory usage; remove only confirmed-unused features.
+5. Adapt and test the greetd greeter separately.
+6. Build a clean CachyOS installer with backup/rollback and a TTY fallback.
 
-## Current status
+## Safety
 
-Repository bootstrap only. No Quickshell source files or machine-specific state have been committed yet.
+Do not commit user state, notification history, credentials, local wallpapers, machine-specific device state or font binaries. Do not change the current login manager or enable greetd until authentication, session launch and TTY recovery are tested separately.
